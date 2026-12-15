@@ -2,6 +2,7 @@ package user
 
 import (
 	"fmt"
+	"order-api/pkg/models"
 
 	"github.com/feiin/randomhash"
 	"gorm.io/gorm"
@@ -9,8 +10,9 @@ import (
 
 type User struct {
 	gorm.Model
-	Phone     string `json:"phone" validate:"required"`
-	SessionID string `json:"sessionId"`
+	Phone     string         `json:"phone" validate:"required"`
+	SessionID string         `json:"sessionId"`
+	Orders    []models.Order `gorm:"constraint:OnUpdate:CASCADE,OnDelete:SET NULL;"`
 }
 
 type UserRequest struct {

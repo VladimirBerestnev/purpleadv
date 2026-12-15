@@ -3,6 +3,7 @@ package product
 import (
 	"net/http"
 	"order-api/middleware"
+	"order-api/pkg/models"
 	"order-api/pkg/res"
 	"order-api/req"
 	"strconv"
@@ -15,7 +16,7 @@ func NewProductHandler(router *http.ServeMux, repo ProductHandlerCfg) {
 		Repo: repo.Repo,
 	}
 	router.Handle("POST /product", middleware.Auth(handler.Create(), repo.Config))
-	router.HandleFunc("GET /product/{id}", middleware.Auth(handler.GetById(), repo.Config))
+	router.HandleFunc("GET /product/{id}", handler.GetById())
 	router.HandleFunc("PATCH /product/{id}", middleware.Auth(handler.Update(), repo.Config))
 	router.HandleFunc("DELETE /product/{id}", middleware.Auth(handler.Delete(), repo.Config))
 }
@@ -26,7 +27,7 @@ func (handler *ProductHandler) Create() http.HandlerFunc {
 		if err != nil {
 			return
 		}
-		product := Product{Name: body.Name, Desc: body.Desc, Price: body.Price, Images: body.Images}
+		product := models.Product{Name: body.Name, Desc: body.Desc, Price: body.Price, Images: body.Images}
 
 		createProduct, errCreate := handler.Repo.Create(&product)
 		if errCreate != nil {
@@ -66,7 +67,7 @@ func (handler *ProductHandler) Update() http.HandlerFunc {
 			http.Error(w, err.Error(), http.StatusBadRequest)
 			return
 		}
-		product, err := handler.Repo.Update(&Product{
+		product, err := handler.Repo.Update(&models.Product{
 			Model:  gorm.Model{ID: uint(id)},
 			Name:   body.Name,
 			Desc:   body.Desc,

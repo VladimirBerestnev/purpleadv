@@ -9,6 +9,8 @@ import (
 	"strings"
 )
 
+type ctxKey string
+
 func Auth(next http.HandlerFunc, conf *configs.Config) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		tokenString, err := bearerToken(r)
@@ -22,8 +24,9 @@ func Auth(next http.HandlerFunc, conf *configs.Config) http.HandlerFunc {
 			http.Error(w, "невалидный токен", http.StatusUnauthorized)
 			return
 		}
+		const PhoneKey ctxKey = "phone"
 
-		ctx := context.WithValue(r.Context(), "phone", phone)
+		ctx := context.WithValue(r.Context(), PhoneKey, phone)
 		next(w, r.WithContext(ctx))
 	}
 }

@@ -1,7 +1,7 @@
 package main
 
 import (
-	"order-api/pkg/product"
+	"order-api/pkg/models"
 	"order-api/pkg/user"
 	"os"
 
@@ -19,7 +19,7 @@ func main() {
 	if err != nil {
 		panic("Error open connection bd")
 	}
-	errMigrate := db.AutoMigrate(&product.Product{}, &user.User{})
+	errMigrate := db.AutoMigrate(&models.Product{}, &user.User{}, &models.Order{})
 	if errMigrate != nil {
 		panic("Migration error")
 	}

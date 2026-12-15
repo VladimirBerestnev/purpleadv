@@ -3,6 +3,7 @@ package product
 import (
 	"errors"
 	"order-api/pkg/db"
+	"order-api/pkg/models"
 
 	"gorm.io/gorm/clause"
 )
@@ -17,7 +18,7 @@ func NewRepo(db *db.Db) *Repo {
 	}
 }
 
-func (repo *Repo) Create(product *Product) (*Product, error) {
+func (repo *Repo) Create(product *models.Product) (*models.Product, error) {
 	result := repo.db.DB.Create(product)
 	if result.Error != nil {
 		return nil, result.Error
@@ -25,8 +26,8 @@ func (repo *Repo) Create(product *Product) (*Product, error) {
 	return product, nil
 }
 
-func (repo *Repo) GetById(id uint64) (*Product, error) {
-	var product Product
+func (repo *Repo) GetById(id uint64) (*models.Product, error) {
+	var product models.Product
 	result := repo.db.DB.First(&product, id)
 	if result.Error != nil {
 		return nil, result.Error
@@ -34,7 +35,7 @@ func (repo *Repo) GetById(id uint64) (*Product, error) {
 	return &product, nil
 }
 
-func (repo *Repo) Update(product *Product) (*Product, error) {
+func (repo *Repo) Update(product *models.Product) (*models.Product, error) {
 	result := repo.db.DB.Clauses(clause.Returning{}).Updates(product)
 	if result.Error != nil {
 		return nil, result.Error
@@ -46,7 +47,7 @@ func (repo *Repo) Update(product *Product) (*Product, error) {
 }
 
 func (repo *Repo) Delete(id uint64) error {
-	result := repo.db.DB.Delete(&Product{}, id)
+	result := repo.db.DB.Delete(&models.Product{}, id)
 	if result.Error != nil {
 		return result.Error
 	}
