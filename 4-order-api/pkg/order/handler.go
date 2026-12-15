@@ -24,7 +24,7 @@ func NewOrderHandler(router *http.ServeMux, repo OrderHandlerCfg) {
 		Repo: repo.Repo,
 	}
 	router.Handle("POST /order", middleware.Auth(handler.Create(), repo.Config))
-	router.HandleFunc("GET /product/{id}", middleware.Auth(handler.GetById(), repo.Config))
+	router.HandleFunc("GET /order/{id}", middleware.Auth(handler.GetById(), repo.Config))
 	router.HandleFunc("GET /my-orders", middleware.Auth(handler.GetOrders(), repo.Config))
 }
 
@@ -40,8 +40,14 @@ func (handler *OrderHandler) Create() http.HandlerFunc {
 			http.Error(w, errGet.Error(), http.StatusBadRequest)
 			return
 		}
+		productsId := body.Products
+		products, errGetProd := handler.Repo.GetProducts(productsId)
+		if errGetProd != nil {
+			http.Error(w, errGetProd.Error(), http.StatusBadRequest)
+			return
+		}
 
-		order := models.Order{UserId: user.ID, Products: body.Products}
+		order := models.Order{UserId: user.ID, Products: products}
 
 		createOrder, errCreate := handler.Repo.CreateOrder(&order)
 		if errCreate != nil {
@@ -61,7 +67,12 @@ func (handler *OrderHandler) GetById() http.HandlerFunc {
 			return
 		}
 
-		phone := r.Context().Value("phone").(string)
+		phone, ok := r.Context().Value(middleware.PhoneKey).(string)
+		if !ok {
+			http.Error(w, "NotFound", http.StatusBadRequest)
+			return
+		}
+
 		user, errGet := handler.Repo.GetByPhone(phone)
 		if errGet != nil {
 			http.Error(w, errGet.Error(), http.StatusBadRequest)

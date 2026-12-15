@@ -35,7 +35,7 @@ func (repo *OrderRepository) CreateOrder(order *models.Order) (*models.Order, er
 
 func (repo *OrderRepository) GetById(userId uint, orderId uint64) (*models.Order, error) {
 	var order models.Order
-	result := repo.Db.DB.Where("id = ? AND user_id = ?", orderId, userId).First(&order)
+	result := repo.Db.DB.Preload("Products").Where("id = ? AND user_id = ?", orderId, userId).First(&order)
 	if result.Error != nil {
 		return nil, result.Error
 	}
@@ -45,9 +45,19 @@ func (repo *OrderRepository) GetById(userId uint, orderId uint64) (*models.Order
 func (repo *OrderRepository) GetOrders(userId uint) ([]models.Order, error) {
 	var orders []models.Order
 
-	result := repo.Db.DB.Where("user_id = ?", userId).Find(&orders)
+	result := repo.Db.DB.Preload("Products").Where("user_id = ?", userId).Find(&orders)
 	if result.Error != nil {
 		return nil, result.Error
 	}
 	return orders, nil
+}
+
+func (repo *OrderRepository) GetProducts(ids []uint) ([]models.Product, error) {
+	var products []models.Product
+
+	result := repo.Db.DB.Find(&products, ids)
+	if result.Error != nil {
+		return nil, result.Error
+	}
+	return products, nil
 }
