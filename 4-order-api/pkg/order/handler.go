@@ -34,7 +34,11 @@ func (handler *OrderHandler) Create() http.HandlerFunc {
 		if err != nil {
 			return
 		}
-		phone := r.Context().Value("phone").(string)
+		phone, ok := r.Context().Value(middleware.PhoneKey).(string)
+		if !ok {
+			http.Error(w, "NotFound", http.StatusBadRequest)
+			return
+		}
 		user, errGet := handler.Repo.GetByPhone(phone)
 		if errGet != nil {
 			http.Error(w, errGet.Error(), http.StatusBadRequest)
@@ -91,7 +95,11 @@ func (handler *OrderHandler) GetById() http.HandlerFunc {
 func (handler *OrderHandler) GetOrders() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 
-		phone := r.Context().Value("phone").(string)
+		phone, ok := r.Context().Value(middleware.PhoneKey).(string)
+		if !ok {
+			http.Error(w, "NotFound", http.StatusBadRequest)
+			return
+		}
 		user, errGet := handler.Repo.GetByPhone(phone)
 		if errGet != nil {
 			http.Error(w, errGet.Error(), http.StatusBadRequest)
